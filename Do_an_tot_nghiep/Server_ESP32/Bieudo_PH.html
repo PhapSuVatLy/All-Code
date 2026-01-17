@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biểu đồ Gauge pH</title>
+    
+    <!-- Load thư viện -->
+    <script src="https://cdn.jsdelivr.net/npm/raphael@2.3.0/raphael.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/justgage@1.4.0/justgage.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        #gauge-container {
+            width: 300px;
+            height: 300px;
+            margin: auto;
+        }
+        #chart-container {
+            width: 80%;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Nồng độ pH</h2>
+    <div id="gauge-container">
+        <div id="gaugeph"></div>
+    </div>
+    
+    <h3>Biểu đồ nồng độ pH (Bar Chart)</h3>
+    <div id="chart-container">
+        <canvas id="phChart"></canvas>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var gaugeph = new JustGage({
+                id: "gaugeph",
+                value: 7,  // Giá trị pH trung tính ban đầu
+                min: 0,
+                max: 14,  // Thang pH chuẩn
+                title: "pH",
+                label: "nồng độ",
+                customSectors: [
+        { color: "#ff0000", lo: 0, hi: 3 },     // Đỏ
+        { color: "#ffaa00", lo: 3, hi: 6 },     // Vàng cam
+        { color: "#00cc00", lo: 6, hi: 8 },     // Xanh lá (trung tính đến kiềm yếu)
+        { color: "#0099ff", lo: 8, hi: 11 },    // Xanh lam
+        { color: "#9900cc", lo: 11, hi: 14 }    // Tím
+    ], // Đỏ (acid) - Vàng (trung tính) - Xanh (kiềm)
+                gaugeWidthScale: 0.6
+            });
+
+            // Biểu đồ Bar
+            var ctx = document.getElementById('phChart').getContext('2d');
+            var phChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'pH',
+                        backgroundColor: 'rgba(0, 200, 100, 0.5)',
+                        borderColor: 'green',
+                        borderWidth: 1,
+                        data: []
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'Thời gian' } },
+                        y: { title: { display: true, text: 'Nồng độ pH' }, min: 0, max: 14 }
+                    }
+                }
+            });
+
+            function updatePH() {
+    let newPH = parseFloat((Math.random() * 14).toFixed(2)); // Số thực có 2 chữ số
+
+    gaugeph.refresh(newPH);
+
+    let currentTime = new Date().toLocaleTimeString();
+
+    if (phChart.data.labels.length > 20) {
+        phChart.data.labels.shift();
+        phChart.data.datasets[0].data.shift();
+    }
+
+    phChart.data.labels.push(currentTime);
+    phChart.data.datasets[0].data.push(newPH);
+    phChart.update();
+}
+
+            setInterval(updatePH, 2000);
+        });
+    </script>
+
+</body>
+</html>

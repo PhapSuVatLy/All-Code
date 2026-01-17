@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biểu đồ Gauge Lux</title>
+    
+    <!-- Load thư viện -->
+    <script src="https://cdn.jsdelivr.net/npm/raphael@2.3.0/raphael.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/justgage@1.4.0/justgage.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        #gauge-container {
+            width: 300px;
+            height: 300px;
+            margin: auto;
+        }
+        #chart-container {
+            width: 80%;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Độ Lux Ánh Sáng</h2>
+    <div id="gauge-container">
+        <div id="gaugelux"></div>
+    </div>
+    
+    <h3>Biểu đồ cường độ ánh sáng (Bar Chart)</h3>
+    <div id="chart-container">
+        <canvas id="luxChart"></canvas>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var gaugelux = new JustGage({
+                id: "gaugelux",
+                value: 300,  // Giá trị ban đầu
+                min: 0,
+                max: 1000,  // Giới hạn Lux
+                title: "Lux",
+                label: "ánh sáng",
+                levelColors: ["#00ff00", "#ffcc00", "#ff0000"], // Xanh - Vàng - Đỏ
+                gaugeWidthScale: 0.6
+            });
+
+            // Biểu đồ Bar
+            var ctx = document.getElementById('luxChart').getContext('2d');
+            var luxChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Độ Lux',
+                        backgroundColor: 'rgba(0, 0, 255, 0.5)',
+                        borderColor: 'blue',
+                        borderWidth: 1,
+                        data: []
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'Thời gian' } },
+                        y: { title: { display: true, text: 'Độ Lux' }, min: 0, max: 500 }
+                    }
+                }
+            });
+
+            function updateLux() {
+                let newLux = Math.floor(Math.random() * 1000);
+                gaugelux.refresh(newLux);
+                
+                let currentTime = new Date().toLocaleTimeString(); // Lấy thời gian hiện tại
+                
+                if (luxChart.data.labels.length > 20) {
+                    luxChart.data.labels.shift();
+                    luxChart.data.datasets[0].data.shift();
+                }
+                luxChart.data.labels.push(currentTime);
+                luxChart.data.datasets[0].data.push(newLux);
+                luxChart.update();
+            }
+
+            setInterval(updateLux, 2000);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biểu đồ Nhiệt Độ</title>
+
+    <!-- Load thư viện GaugeJS và Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/gaugeJS/dist/gauge.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            padding: 20px;
+        }
+        #gauge-container {
+            width: 250px;
+            height: 250px;
+            display: inline-block;
+            position: relative;
+        }
+        #temperature-label {
+            font-size: 24px;
+            color: red;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        #chart-container {
+            height: 500px;
+            width: 500px;
+            margin: auto;
+            background: linear-gradient(135deg, #ffffff, #f0f0f0);
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #time-label {
+            font-size: 20px;
+            margin-top: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>Temperature (°C)</h3>
+    <div id="gauge-container">
+        <canvas id="gauge"></canvas>
+    </div>
+    <div id="temperature-label">🌡️ Nhiệt độ: <span id="temp-value">30</span>°C</div>
+    
+    <h3>Biểu đồ nhiệt độ thời gian thực</h3>
+    <div id="chart-container">
+        <canvas id="tempChart"></canvas>
+    </div>
+
+    <script>
+        var opts = {
+            angle: 0, 
+            lineWidth: 0.2, 
+            radiusScale: 1, 
+            pointer: {
+                length: 0.6, 
+                strokeWidth: 0.035, 
+                color: '#000000' 
+            },
+            limitMax: false,     
+            limitMin: false,     
+            colorStart: '#ff0000',   
+            colorStop: '#ff0000',    
+            strokeColor: '#E0E0E0',  
+            generateGradient: true,
+            highDpiSupport: true,  
+            staticZones: [
+                {strokeStyle: "#6600FF", min: 0, max: 20},  
+                {strokeStyle: "#00ff00", min: 20, max: 40},
+                {strokeStyle: "#ffcc00", min: 40, max: 50},
+                {strokeStyle: "#ff0000", min: 50, max: 100}   
+            ],
+        };
+
+        var target = document.getElementById('gauge'); 
+        var gauge = new Gauge(target).setOptions(opts);
+        gauge.maxValue = 100; 
+        gauge.setMinValue(0);  
+        gauge.animationSpeed = 32; 
+        gauge.set(30); 
+
+        // Biểu đồ nhiệt độ thời gian thực
+        var ctx = document.getElementById('tempChart').getContext('2d');
+        var tempChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Nhiệt độ (°C)',
+                    borderColor: 'red',
+                    backgroundColor: 'rgba(255, 0, 0, 0.2)',
+                    data: [],
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Thời gian (HH:mm:ss)' } },
+                    y: { title: { display: true, text: 'Nhiệt độ (°C)' }, min: 0, max: 50 }
+                }
+            }
+        });
+
+        function updateTemperature() {
+            let newTemp = Math.floor(Math.random() * 50);
+            gauge.set(newTemp);
+            document.getElementById("temp-value").innerText = newTemp;
+            
+            // Lấy thời gian hiện tại
+            var currentTime = new Date();
+            var hours = currentTime.getHours().toString().padStart(2, '0');
+            var minutes = currentTime.getMinutes().toString().padStart(2, '0');
+            var seconds = currentTime.getSeconds().toString().padStart(2, '0');
+            var formattedTime = hours + ":" + minutes + ":" + seconds;
+
+            // Cập nhật trục X với thời gian thực
+            if (tempChart.data.labels.length > 20) {
+                tempChart.data.labels.shift();
+                tempChart.data.datasets[0].data.shift();
+            }
+            tempChart.data.labels.push(formattedTime);
+            tempChart.data.datasets[0].data.push(newTemp);
+            tempChart.update();
+        }
+
+        setInterval(updateTemperature, 3000);  // Cập nhật nhiệt độ mỗi 3 giây
+    </script>
+
+</body>
+</html>

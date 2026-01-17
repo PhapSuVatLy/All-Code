@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biểu Đồ Độ Ẩm</title>
+    <script src="https://d3js.org/d3.v6.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        #humidityValueText {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .gauge-chart {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .line-chart {
+            margin-top: 40px;
+            width: 90%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="gauge-chart">
+            <svg id="humidityGauge" width="500" height="300"></svg>
+        </div>
+        <div id="humidityValueText">Độ Ẩm: 50%</div>
+        <div class="line-chart">
+            <canvas id="humidityLineChart"></canvas>
+        </div>
+    </div>
+    
+    <script>
+        // Các tham số của đồng hồ đo độ ẩm
+        const width = 500, height = 300, radius = 150;
+        const svg = d3.select("#humidityGauge")
+                      .append("g")
+                      .attr("transform", `translate(${width / 2}, ${height * 0.9})`);
+        
+        const humidityColors = ["#ff0000", "#ff8000", "#00ff00", "#0080ff", "#8000ff"];
+        const humidityRanges = [0, 20, 40, 60, 80, 100];
+        
+        const arc = d3.arc()
+                      .innerRadius(100)
+                      .outerRadius(radius)
+                      .startAngle(d => d.startAngle)
+                      .endAngle(d => d.endAngle);
+        
+        const data = humidityRanges.slice(1).map((end, i) => ({
+            startAngle: (humidityRanges[i] / 100) * Math.PI - Math.PI / 2,
+            endAngle: (end / 100) * Math.PI - Math.PI / 2,
+            color: humidityColors[i]
+        }));
+        
+        svg.selectAll(".arc")
+            .data(data)
+            .enter()
+            .append("path")
+            .attr("class", "arc")
+            .attr("d", arc)
+            .attr("fill", d => d.color);
+        
+        const needle = svg.append("line")
+                          .attr("x1", 0)
+                          .attr("y1", 0)
+                          .attr("x2", 0)
+                          .attr("y2", -radius + 30)
+                          .attr("stroke", "black")
+                          .attr("stroke-width", 5);
+        
+        function updateHumidityLevel(humidityValue) {
+            const angle = (humidityValue / 100) * Math.PI - Math.PI / 2;
+            document.getElementById("humidityValueText").innerText = "Độ Ẩm: " + humidityValue.toFixed(1) + "%";
+            
+            needle.transition()
+                  .duration(1000)
+                  .attr("transform", `rotate(${(angle * 180) / Math.PI})`);
+        }
+
+        // Khởi tạo biểu đồ thời gian thực với Chart.js
+        const lineChartCtx = document.getElementById('humidityLineChart').getContext('2d');
+        const humidityChart = new Chart(lineChartCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Độ ẩm (%)',
+                    data: [],
+                    borderColor: '#0080ff',
+                    backgroundColor: 'rgba(0, 128, 255, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Thời gian'
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Độ ẩm (%)'
+                        },
+                        min: 0,
+                        max: 100,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 0
+                }
+            }
+        });
+
+        function updateLineChart(humidityValue) {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            const formattedTime = hours + ":" + minutes + ":" + seconds;
+            
+            // Giới hạn số điểm trong biểu đồ (30 điểm)
+            if (humidityChart.data.labels.length > 30) {
+                humidityChart.data.labels.shift();
+                humidityChart.data.datasets[0].data.shift();
+            }
+            
+            humidityChart.data.labels.push(formattedTime);
+            humidityChart.data.datasets[0].data.push(humidityValue);
+            humidityChart.update();
+        }
+
+        function randomUpdate() {
+            const randomValue = Math.random() * 100; // Giá trị ngẫu nhiên từ 0 - 100
+            updateHumidityLevel(randomValue);
+            updateLineChart(randomValue);
+        }
+
+        setInterval(randomUpdate, 1000); // Cập nhật mỗi giây
+
+        // Khởi tạo giá trị ban đầu
+        updateHumidityLevel(50);
+        updateLineChart(50);
+    </script>
+</body>
+</html>

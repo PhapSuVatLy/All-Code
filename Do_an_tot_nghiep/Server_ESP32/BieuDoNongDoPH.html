@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biểu Đồ Đo Nồng Độ pH</title>
+    <script src="https://d3js.org/d3.v6.min.js"></script>
+    <style>
+        .container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        #phValueText {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .gauge-chart {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="gauge-chart">
+            <svg id="phGauge" width="300" height="200"></svg>
+        </div>
+        <div id="phValueText">pH: 5</div>
+    </div>
+    
+    <script>
+        const width = 300, height = 200, radius = 100;
+        const svg = d3.select("#phGauge")
+                      .append("g")
+                      .attr("transform", `translate(${width / 2}, ${height * 0.9})`);
+        
+        const phColors = ["#ff0000", "#ff8000", "#00ff00", "#0080ff", "#8000ff"];
+        const phRanges = [0, 2, 6, 7, 10, 14];
+        
+        const arc = d3.arc()
+                      .innerRadius(70)
+                      .outerRadius(radius)
+                      .startAngle(d => d.startAngle)
+                      .endAngle(d => d.endAngle);
+        
+        const data = phRanges.slice(1).map((end, i) => ({
+            startAngle: (phRanges[i] / 14) * Math.PI - Math.PI / 2,
+            endAngle: (end / 14) * Math.PI - Math.PI / 2,
+            color: phColors[i]
+        }));
+        
+        svg.selectAll(".arc")
+            .data(data)
+            .enter()
+            .append("path")
+            .attr("class", "arc")
+            .attr("d", arc)
+            .attr("fill", d => d.color);
+        
+        const needle = svg.append("line")
+                          .attr("x1", 0)
+                          .attr("y1", 0)
+                          .attr("x2", 0)
+                          .attr("y2", -radius + 20)
+                          .attr("stroke", "black")
+                          .attr("stroke-width", 3);
+        
+        function updatePhLevel(phValue) {
+            const angle = (phValue / 14) * Math.PI - Math.PI / 2;
+            document.getElementById("phValueText").innerText = "pH: " + phValue.toFixed(1);
+            
+            needle.transition()
+                  .duration(1000)
+                  .attr("transform", `rotate(${(angle * 180) / Math.PI})`);
+        }
+
+        function randomUpdate() {
+            const randomValue = Math.random() * 14; // Giá trị ngẫu nhiên từ 0 - 14
+            updatePhLevel(randomValue);
+        }
+
+        setInterval(randomUpdate, 1000); // Cập nhật mỗi giây
+
+        updatePhLevel(5); // Khởi tạo với giá trị 5
+    </script>
+</body>
+</html>
